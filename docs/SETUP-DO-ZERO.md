@@ -149,10 +149,14 @@ Na raiz do repositorio `platform-enablement`, siga esta sequencia:
 1. `scripts/01-New-TerraformInfrastructureServicePrincipal.ps1`: identidade de
    automacao Azure. Revise as permissoes requeridas e seu escopo antes de aplicar.
 2. `scripts/02-New-EnvAndSecretsByCompany.ps1`: Environment da company com
-   credenciais Azure, acesso ao storage, Terraform/GitHub e ferramentas de CI.
+   credenciais Azure, acesso ao storage, Terraform/GitHub, Infracost
+   (`INFRACOST_API_KEY`) e demais ferramentas de CI. Cadastre a chave no
+   GitHub Environment de cada company; o runner nao usa `infracost setup`
+   interativo.
 3. Configure `GH_TARGET_APPS` e confira subscriptions, storage e destinos
    realmente consumidos pelos workflows. Use `scripts/91-Set-PlatformSecrets.ps1`
-   para o cadastro central quando aplicavel, conforme seus destinos documentados.
+   para atualizar `GH_PE_CROSS_TERRAFORM` e `INFRACOST_API_KEY` nos Environments
+   existentes quando aplicavel, conforme seus destinos documentados.
 4. Confira a confianca OIDC imutavel. O utilitario
    `scripts/90-Add-ImmutableOidcFic.ps1` atende ajustes desse contrato; nao e uma
    etapa para executar indiscriminadamente em toda identidade.
@@ -162,8 +166,9 @@ a Managed Identity do backend e as identidades das apps. OIDC nao elimina todas
 as outras credenciais da plataforma. Protecoes de Environment e aprovacoes
 precisam ser configuradas separadamente.
 
-**Pronto quando:** a company esta cadastrada, as configuracoes obrigatorias
-existem e os workflows publicados selecionam o Environment e o runner corretos.
+**Pronto quando:** a company esta cadastrada, `INFRACOST_API_KEY` existe no
+Environment, as demais configuracoes obrigatorias existem e os workflows
+publicados selecionam o Environment e o runner corretos.
 Ainda nao e necessario criar manualmente ACR, AKS ou RG de cada futura app.
 
 Referencia: [onboarding de company](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/docs/ONBOARDING-COMPANY.md).
