@@ -140,7 +140,7 @@ A plataforma usa poucos tokens, cada um com o menor escopo possível. Convençã
 | Token (GitHub) | Vira secret | Onde | Tipo / owner | Escopos / permissões | Para quê |
 | --- | --- | --- | --- | --- | --- |
 | `PE-APPS-RUNNERS` | `GH_PE_APPS_RUNNERS` | repo gh-runners | fine-grained, owner **Apps** | org Apps: **Self-hosted runners RW** · repos: todos, **Actions R** | scaler + registro dos 4 runners de stack |
-| `PE-CORE-RUNNERS` | `GH_PE_CORE_RUNNERS` | repo gh-runners | fine-grained, owner **Core** | org Core: **Self-hosted runners RW** · repos: todos, **Actions R** | runner `platform` (fine-grained não atravessa org) |
+| `PE-CORE-RUNNERS` | `GH_PE_CORE_RUNNERS` | repo gh-runners | fine-grained, owner **Core** | org Core: **Self-hosted runners RW** · repos: todos, **Actions R** + **Administration RW** | runner `platform` + Jobs dedicados por repositório |
 | `PE-CROSS-GHCR` | `GH_PE_CROSS_GHCR` / `ghcr-password` | repos gh-runners, iDPw-backend + ACAs | classic | `read:packages` + `write:packages` | pull/push das imagens no GHCR |
 | `PE-CROSS-TERRAFORM` | `GH_PE_CROSS_TERRAFORM` | environments no platform-enablement | classic | `repo` + `workflow` + `admin:org` + `delete_repo` | criar/deletar repos na org Apps, environments, secrets/vars, FICs, dispatch |
 | `PE-APPS-MIRROR-SYNC` | `GH_PE_APPS_MIRROR_SYNC` | repo gh-actions | fine-grained, owner **Apps** | **Contents RW** + **Workflows RW** (o push toca `.github/workflows` - sem isso o GitHub rejeita) + Metadata R · repo: só `gh-actions` | Sync-Mirror (push no mirror Apps/gh-actions) |
