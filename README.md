@@ -8,6 +8,23 @@ Plataforma de **Platform Engineering** para provisionamento self-service de repo
 
 Este repositório (`.github`) guarda a apresentação e o mapa da plataforma. **A documentação detalhada de cada componente vive no respectivo repositório** - esta página apenas apresenta e aponta.
 
+## Onboarding interativo de company
+
+Use [`scripts/bash/onboard-company.sh`](scripts/bash/onboard-company.sh) para validar os
+acessos e cadastrar ou reutilizar os GitHub Environments da company:
+
+```bash
+bash scripts/bash/onboard-company.sh
+```
+
+O script limpa a tela, confirma que os tokens e credenciais foram preparados,
+valida os escopos do `PE-CROSS-TERRAFORM`, verifica acesso administrativo aos
+repos, confere o Service Principal Azure e mostra um resumo antes de gravar.
+Valores secretos são digitados sem eco ou lidos do JSON local de
+`AZURE_CREDENTIALS`. Use `--dry-run` para executar o preflight e revisar a lista
+de alterações sem gravar. O script cria configurações GitHub; identidade Azure,
+RBAC, Terraform e deploy do Collector continuam nos guias dos componentes.
+
 ---
 
 ## Visão geral
@@ -109,7 +126,7 @@ referencia complementar, nao uma segunda sequencia de instalacao.
 
 ### Mapa de tokens (GitHub PATs)
 
-A plataforma usa poucos tokens, cada um com o menor escopo possível. Convenção de nome: **`PE-<ORG>-<FINALIDADE>`** (`CROSS` = classic, quando fine-grained não atravessa org/não cobre o escopo). A remontagem padronizada é aplicada por [`91-Set-PlatformSecrets.ps1`](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/scripts/91-Set-PlatformSecrets.ps1).
+A plataforma usa poucos tokens, cada um com o menor escopo possível. Convenção de nome: **`PE-<ORG>-<FINALIDADE>`** (`CROSS` = classic, quando fine-grained não atravessa org/não cobre o escopo). A remontagem padronizada é aplicada por [`91-Set-PlatformSecrets.ps1`](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/scripts/pscore/91-Set-PlatformSecrets.ps1).
 
 | Token (GitHub) | Vira secret | Onde | Tipo / owner | Escopos / permissões | Para quê |
 | --- | --- | --- | --- | --- | --- |
@@ -135,7 +152,7 @@ A plataforma usa poucos tokens, cada um com o menor escopo possível. Convençã
 
 > App repos criados pela plataforma (org Apps) recebem os deles via Terraform (módulos `repo-secrets`/`repo-var`) - não cadastre à mão.
 
-- Bootstrap da identidade OIDC do repo: [`scripts/New-OidcIdentity.ps1`](https://github.com/PlatformEngineering-Core/iDPw/blob/main/scripts/New-OidcIdentity.ps1)
+- Bootstrap da identidade OIDC do repo: [`scripts/pscore/New-OidcIdentity.ps1`](https://github.com/PlatformEngineering-Core/iDPw/blob/main/scripts/pscore/New-OidcIdentity.ps1)
 - Registro dos provedores de login, MI/FIC e convites de usuário (role `idp_user`): [iDPw → Acesso](https://github.com/PlatformEngineering-Core/iDPw#acesso)
 - CI/CD (cria RG + SWA se não existirem, aplica app settings e publica): [iDPw → CI/CD](https://github.com/PlatformEngineering-Core/iDPw#cicd)
 

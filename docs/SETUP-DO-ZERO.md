@@ -115,7 +115,7 @@ ele nao depende de um runner `platform` ja registrado. Confira os inputs de
 build e deploy antes do dispatch inicial.
 
 Depois execute o caminho documentado de criacao/atualizacao dos Jobs com
-`scripts/create-all-jobs.sh`, diretamente ou pelo workflow. A base da etapa 1
+`scripts/bash/create-all-jobs.sh`, diretamente ou pelo workflow. A base da etapa 1
 precisa existir. As imagens dos runners ficam no GHCR; o ACR das aplicacoes
 sera criado posteriormente pela plataforma.
 
@@ -146,19 +146,20 @@ e [autenticacao](https://github.com/PlatformEngineering-Core/gh-runners/blob/mai
 
 Na raiz do repositorio `platform-enablement`, siga esta sequencia:
 
-1. `scripts/01-New-TerraformInfrastructureServicePrincipal.ps1`: identidade de
+1. `scripts/pscore/01-New-TerraformInfrastructureServicePrincipal.ps1`: identidade de
    automacao Azure. Revise as permissoes requeridas e seu escopo antes de aplicar.
-2. `scripts/02-New-EnvAndSecretsByCompany.ps1`: Environment da company com
-   credenciais Azure, acesso ao storage, Terraform/GitHub, Infracost
-   (`INFRACOST_API_KEY`) e demais ferramentas de CI. Cadastre a chave no
-   GitHub Environment de cada company; o runner nao usa `infracost setup`
-   interativo.
+2. `PlatformEngineering-Core/.github/scripts/bash/onboard-company.sh`: wizard Bash
+   de preflight, validacao de PAT/RBAC e cadastro/reuso dos Environments da
+   company, incluindo credenciais Azure, acesso ao storage, Terraform/GitHub,
+   Infracost (`INFRACOST_API_KEY`) e Collector quando selecionado. Use o
+   `scripts/pscore/02-New-EnvAndSecretsByCompany.ps1` legado somente para uma operacao
+   pontual no proprio `platform-enablement`.
 3. Configure `GH_TARGET_APPS` e confira subscriptions, storage e destinos
-   realmente consumidos pelos workflows. Use `scripts/91-Set-PlatformSecrets.ps1`
+   realmente consumidos pelos workflows. Use `scripts/pscore/91-Set-PlatformSecrets.ps1`
    para atualizar `GH_PE_CROSS_TERRAFORM` e `INFRACOST_API_KEY` nos Environments
    existentes quando aplicavel, conforme seus destinos documentados.
 4. Confira a confianca OIDC imutavel. O utilitario
-   `scripts/90-Add-ImmutableOidcFic.ps1` atende ajustes desse contrato; nao e uma
+   `scripts/pscore/90-Add-ImmutableOidcFic.ps1` atende ajustes desse contrato; nao e uma
    etapa para executar indiscriminadamente em toda identidade.
 
 Nao confunda a identidade Terraform, a identidade do pipeline de cada componente,
@@ -181,18 +182,18 @@ completa de observabilidade deste guia.
 
 Na raiz de `OTel-Collector`:
 
-1. Execute `scripts/01-New-OtelCollectorIdentity.ps1` para a company exata,
+1. Execute `scripts/pscore/01-New-OtelCollectorIdentity.ps1` para a company exata,
    selecionando a base existente e o backend de state correto.
-2. Execute `scripts/02-Configure-RuntimeTelemetry.ps1`, opcao **1**, para
+2. Execute `scripts/pscore/02-Configure-RuntimeTelemetry.ps1`, opcao **1**, para
    configurar Grafana e criar/reutilizar o par bearer. O script tambem cadastra
    o header secreto no Environment correspondente de `platform-enablement`.
 3. Execute `Deploy OTel Collector` em `.github/workflows/deploy.yml`, revise
    o plano e aprove o apply pelo procedimento do componente.
 4. Cadastre a URL base HTTPS resultante com a opcao **2** do mesmo script.
-   Alternativamente, use o `scripts/93-Set-CollectorRuntimeTelemetry.ps1` da
+   Alternativamente, use o `scripts/pscore/93-Set-CollectorRuntimeTelemetry.ps1` da
    plataforma para o cadastro central, preservando o bearer ja configurado.
 5. Valide envio autenticado e recebimento real no Grafana. Os scripts em
-   `scripts/test_remoto/` ajudam a testar logs, metricas e traces.
+   `scripts/bash/test_remoto/` ajudam a testar logs, metricas e traces.
 
 O API Token Grafana pertence somente a saida Collector -> Grafana; os clientes
 usam o bearer Collector. Nao coloque nenhum deles no bundle React. O script
@@ -217,9 +218,9 @@ organizacao de destino exige sua propria instalacao/autorizacao.
 
 Na raiz de `iDPw-backend`:
 
-1. Execute `scripts/New-OidcIdentity.ps1` e configure os identificadores OIDC.
+1. Execute `scripts/pscore/New-OidcIdentity.ps1` e configure os identificadores OIDC.
    Revise/atribua RBAC separadamente: o bootstrap nao faz essas atribuicoes.
-2. Use `scripts/Set-RepoSecretsAndVars.ps1` para a topologia, RavenDB, storage,
+2. Use `scripts/pscore/Set-RepoSecretsAndVars.ps1` para a topologia, RavenDB, storage,
    GitHub App e acesso a imagem privada no GHCR. Sao settings de repositorio,
    nao o Environment da company usado por `platform-enablement`.
 3. Publique pelo `.github/workflows/ci-cd.yml`. O workflow usa GitHub-hosted
@@ -229,7 +230,7 @@ Na raiz de `iDPw-backend`:
 5. Com a Managed Identity criada, cadastre seu object ID em
    `IDPW_BACKEND_PRINCIPAL_ID` no Environment da company, antes de provisionar
    recursos cuja leitura pelo portal dependa dela. Revise o uso de
-   `platform-enablement/scripts/92-Grant-IdpwBackendReader.ps1` para leitura ARM
+   `platform-enablement/scripts/pscore/92-Grant-IdpwBackendReader.ps1` para leitura ARM
    e drift, conforme o escopo aprovado.
 
 O pipeline configura leitura dos blobs para a identidade do backend. Leitura
@@ -245,9 +246,9 @@ e [GitHub App](https://github.com/PlatformEngineering-Core/iDPw-backend/blob/mai
 
 ## 7. Implantar iDPw e integrar o acesso
 
-Na raiz de `iDPw`, execute `scripts/New-OidcIdentity.ps1`, configure RBAC do
+Na raiz de `iDPw`, execute `scripts/pscore/New-OidcIdentity.ps1`, configure RBAC do
 deploy no escopo previsto e cadastre settings com
-`scripts/Set-RepoSecretsAndVars.ps1`. Publique pelo `.github/workflows/ci-cd.yml`,
+`scripts/pscore/Set-RepoSecretsAndVars.ps1`. Publique pelo `.github/workflows/ci-cd.yml`,
 que usa GitHub-hosted runner e prepara/publica o Static Web App.
 
 Configure os provedores Easy Auth usados: Microsoft com Managed Identity/FIC

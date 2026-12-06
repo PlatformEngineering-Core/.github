@@ -104,7 +104,7 @@ Tudo que precisa existir **antes** de a plataforma provisionar o primeiro reposi
 
 Identidade que os workflows do `platform-enablement` usam para criar RGs, App Registrations e atribuir roles no Azure.
 
-- Script: [`scripts/01-New-TerraformInfrastructureServicePrincipal.ps1`](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/scripts/01-New-TerraformInfrastructureServicePrincipal.ps1)
+- Script: [`scripts/pscore/01-New-TerraformInfrastructureServicePrincipal.ps1`](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/scripts/pscore/01-New-TerraformInfrastructureServicePrincipal.ps1)
 - Detalhes: [platform-enablement → Pré-requisitos §1](https://github.com/PlatformEngineering-Core/platform-enablement#1-service-principal-no-microsoft-entra-id)
 
 ### 2. Storage Account para os estados do Terraform
@@ -125,7 +125,8 @@ Os pipelines de build/deploy dos repos criados rodam em runners efêmeros (`runs
 
 Secrets por empresa (GitHub Environment), incluindo `AZURE_CREDENTIALS`, SAS token do storage, PAT com escopo de criação de repos (`GH_PE_CROSS_TERRAFORM`) e tokens SonarCloud/Gitleaks/etc.
 
-- Script interativo: [`scripts/02-New-EnvAndSecretsByCompany.ps1`](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/scripts/02-New-EnvAndSecretsByCompany.ps1)
+- Script interativo: [`scripts/pscore/02-New-EnvAndSecretsByCompany.ps1`](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/scripts/pscore/02-New-EnvAndSecretsByCompany.ps1)
+- Orquestrador Bash com preflight e validacao de acessos: [`scripts/bash/onboard-company.sh`](https://github.com/PlatformEngineering-Core/.github/blob/main/scripts/bash/onboard-company.sh)
 - Tabela completa de secrets: [platform-enablement → Secrets dos workflows](https://github.com/PlatformEngineering-Core/platform-enablement#secrets-dos-workflows)
 - Copiar um environment inteiro (regras, variables e secrets) para outro nome: workflow **Copy GitHub Environment** (`copy-environment.yml`) no platform-enablement.
 
@@ -135,7 +136,7 @@ O portal tem identidade OIDC própria e autenticação de usuários via Easy Aut
 
 ### Mapa de tokens (GitHub PATs)
 
-A plataforma usa poucos tokens, cada um com o menor escopo possível. Convenção de nome: **`PE-<ORG>-<FINALIDADE>`** (`CROSS` = classic, quando fine-grained não atravessa org/não cobre o escopo). A remontagem padronizada é aplicada por [`91-Set-PlatformSecrets.ps1`](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/scripts/91-Set-PlatformSecrets.ps1).
+A plataforma usa poucos tokens, cada um com o menor escopo possível. Convenção de nome: **`PE-<ORG>-<FINALIDADE>`** (`CROSS` = classic, quando fine-grained não atravessa org/não cobre o escopo). A remontagem padronizada é aplicada por [`91-Set-PlatformSecrets.ps1`](https://github.com/PlatformEngineering-Core/platform-enablement/blob/main/scripts/pscore/91-Set-PlatformSecrets.ps1).
 
 | Token (GitHub) | Vira secret | Onde | Tipo / owner | Escopos / permissões | Para quê |
 | --- | --- | --- | --- | --- | --- |
@@ -168,7 +169,7 @@ A plataforma usa poucos tokens, cada um com o menor escopo possível. Convençã
 
 > App repos criados pela plataforma (org Apps) recebem os deles via Terraform (módulos `repo-secrets`/`repo-var`) - não cadastre à mão.
 
-- Bootstrap da identidade OIDC do repo: [`scripts/New-OidcIdentity.ps1`](https://github.com/PlatformEngineering-Core/iDPw/blob/main/scripts/New-OidcIdentity.ps1)
+- Bootstrap da identidade OIDC do repo: [`scripts/pscore/New-OidcIdentity.ps1`](https://github.com/PlatformEngineering-Core/iDPw/blob/main/scripts/pscore/New-OidcIdentity.ps1)
 - Registro dos provedores de login, MI/FIC e convites de usuário (role `idp_user`): [iDPw → Acesso](https://github.com/PlatformEngineering-Core/iDPw#acesso)
 - CI/CD (cria RG + SWA se não existirem, aplica app settings e publica): [iDPw → CI/CD](https://github.com/PlatformEngineering-Core/iDPw#cicd)
 
